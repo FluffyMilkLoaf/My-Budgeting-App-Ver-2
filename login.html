@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget — Sign in</title>
+<style>
+:root {
+  --bg: #0f0f0d; --surface: #1a1a17; --surface2: #222220;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --text: #f0ede6; --text2: #8a8880; --text3: #555450;
+  --accent: #c8f060; --accent-dim: rgba(200,240,96,0.12);
+  --red: #ff6b6b; --red-dim: rgba(255,107,107,0.12);
+  --mono: 'DM Mono', monospace; --sans: 'DM Sans', sans-serif;
+  --radius: 10px; --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans); background: var(--bg); color: var(--text);
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 2rem; width: 100%; max-width: 400px;
+}
+.logo {
+  font-family: var(--mono); font-size: 15px; color: var(--accent);
+  margin-bottom: 1.75rem; letter-spacing: 0.05em;
+}
+.tabs {
+  display: flex; border: 1px solid var(--border2); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 1.5rem;
+}
+.tab {
+  flex: 1; padding: 9px; text-align: center; cursor: pointer;
+  font-family: var(--sans); font-size: 13px; color: var(--text2);
+  background: none; border: none; transition: all .15s;
+}
+.tab.active { background: var(--accent); color: #0f0f0d; font-weight: 500; }
+.form-group { margin-bottom: 1rem; }
+.form-label {
+  font-size: 11px; color: var(--text3); text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 6px; display: block;
+}
+.form-input {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 10px 12px; color: var(--text);
+  font-family: var(--sans); font-size: 14px; outline: none; transition: border .15s;
+}
+.form-input:focus { border-color: var(--accent); }
+.btn {
+  width: 100%; padding: 10px; border-radius: var(--radius); border: none;
+  background: var(--accent); color: #0f0f0d; font-family: var(--sans);
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s;
+  margin-top: 0.5rem;
+}
+.btn:hover { background: #d4f570; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.error-msg {
+  background: var(--red-dim); border: 1px solid rgba(255,107,107,0.3);
+  border-radius: var(--radius); padding: 10px 12px; font-size: 13px;
+  color: var(--red); margin-top: 1rem; display: none;
+}
+.error-msg.show { display: block; }
+.hint { font-size: 12px; color: var(--text3); margin-top: 1rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">// budget</div>
+  <div class="tabs">
+    <button class="tab active" id="tab-login" onclick="showTab('login')">Sign in</button>
+    <button class="tab" id="tab-signup" onclick="showTab('signup')">Create account</button>
+  </div>
+
+  <!-- Login form -->
+  <div id="form-login">
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="login-email" type="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn" id="login-btn" onclick="doLogin()">Sign in</button>
+    <div class="error-msg" id="login-error"></div>
+  </div>
+
+  <!-- Signup form -->
+  <div id="form-signup" style="display:none;">
+    <div class="form-group">
+      <label class="form-label">Name (optional)</label>
+      <input class="form-input" id="signup-name" type="text" placeholder="Your name" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="signup-email" type="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="signup-password" type="password" placeholder="Min. 8 characters" autocomplete="new-password">
+    </div>
+    <button class="btn" id="signup-btn" onclick="doSignup()">Create account</button>
+    <div class="error-msg" id="signup-error"></div>
+  </div>
+
+  <div class="hint">Your data is private and linked to your account.</div>
+</div>
+
+<script>
+function showTab(tab) {
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  document.getElementById('form-login').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('form-signup').style.display = tab === 'signup' ? '' : 'none';
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function clearError(id) { document.getElementById(id).classList.remove('show'); }
+
+async function doLogin() {
+  clearError('login-error');
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) return showError('login-error', 'Please fill in all fields.');
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+
+  try {
+    const res  = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+    const data = await res.json();
+    if (!res.ok) { showError('login-error', data.error || 'Login failed.'); return; }
+    window.location.href = '/app';
+  } catch (e) {
+    showError('login-error', 'Network error. Is the server running?');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+}
+
+async function doSignup() {
+  clearError('signup-error');
+  const name     = document.getElementById('signup-name').value.trim();
+  const email    = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  if (!email || !password) return showError('signup-error', 'Email and password are required.');
+
+  const btn = document.getElementById('signup-btn');
+  btn.disabled = true; btn.textContent = 'Creating account…';
+
+  try {
+    const res  = await fetch('/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, name }) });
+    const data = await res.json();
+    if (!res.ok) { showError('signup-error', data.error || 'Signup failed.'); return; }
+    window.location.href = '/app';
+  } catch (e) {
+    showError('signup-error', 'Network error. Is the server running?');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create account';
+  }
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (!document.getElementById('form-signup').style.display || document.getElementById('form-signup').style.display === 'none') doLogin();
+  else doSignup();
+});
+
+// If already logged in, go straight to app
+fetch('/api/me').then(r => { if (r.ok) window.location.href = '/app'; }).catch(() => {});
+</script>
+</body>
+</html>
